@@ -5,8 +5,10 @@ export const gallerySrcSet = (src) => widths
   .map((width) => `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75 ${width}w`)
   .join(", ");
 
-export function preloadGalleryImage(src, sizes = galleryImageSizes) {
+// Default low so bulk preloads never delay on-screen images.
+export function preloadGalleryImage(src, sizes = galleryImageSizes, priority = "low") {
   const image = new Image();
+  image.fetchPriority = priority;
   image.sizes = sizes;
   image.srcset = gallerySrcSet(src);
   image.src = `/_next/image?url=${encodeURIComponent(src)}&w=384&q=75`;

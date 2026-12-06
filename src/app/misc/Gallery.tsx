@@ -222,15 +222,7 @@ export default function Gallery({ collections }: { collections: Collection[] }) 
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const sources = collections.flatMap(({ photos }) => photos.map(({ src }) => src));
-      for (let i = 0; i < sources.length; i += 4) {
-        if (cancelled) return;
-        await Promise.all(sources.slice(i, i + 4).map((src) => preloadGalleryImage(src)));
-      }
-    })();
-    return () => { cancelled = true; };
+    collections.forEach(({ photos }) => photos.forEach(({ src }) => void preloadGalleryImage(src)));
   }, [collections]);
 
   useEffect(() => {
@@ -239,7 +231,7 @@ export default function Gallery({ collections }: { collections: Collection[] }) 
     const neighbors = [expanded, photoForArrow(lengths, expanded, "ArrowLeft"),
       photoForArrow(lengths, expanded, "ArrowRight")];
     for (const { collection, photo } of neighbors) {
-      void preloadGalleryImage(collections[collection].photos[photo].src, "100vw");
+      void preloadGalleryImage(collections[collection].photos[photo].src, "100vw", "high");
     }
   }, [collections, expanded]);
 
