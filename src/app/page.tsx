@@ -37,11 +37,8 @@ export default function Home() {
     const timer = window.setTimeout(() => {
       void fetch("/api/misc/prefetch", { signal: controller.signal })
         .then((response) => response.ok ? response.json() as Promise<string[]> : [])
-        .then(async (photos) => {
-          for (const src of photos) {
-            if (cancelled) return;
-            await preloadGalleryImage(src);
-          }
+        .then((photos) => {
+          if (!cancelled) photos.forEach((src) => void preloadGalleryImage(src));
         })
         .catch(() => {});
     }, 750);
